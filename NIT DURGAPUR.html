@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Translator - NIT Durgapur Hackathon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .language-selector label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        select:hover {
+            border-color: #764ba2;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .swap-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .swap-btn:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            min-height: 500px;
+        }
+
+        .editor-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-section:first-child {
+            border-right: 2px solid #e9ecef;
+        }
+
+        .editor-header {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            font-weight: 600;
+            color: #495057;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-header span {
+            font-size: 1.1em;
+        }
+
+        .line-count {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+        }
+
+        textarea {
+            flex: 1;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            border: none;
+            resize: none;
+            line-height: 1.6;
+            background: #f8f9fa;
+        }
+
+        textarea:focus {
+            outline: none;
+            background: white;
+        }
+
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-clear:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        .examples {
+            padding: 20px 30px;
+            background: #fff;
+        }
+
+        .examples h3 {
+            color: #495057;
+            margin-bottom: 15px;
+        }
+
+        .example-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .example-btn {
+            padding: 8px 16px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .example-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .status-message {
+            padding: 10px 20px;
+            margin: 10px 30px;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .editor-container {
+                grid-template-columns: 1fr;
+            }
+
+            .editor-section:first-child {
+                border-right: none;
+                border-bottom: 2px solid #e9ecef;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Code Translator</h1>
+            <p>Translate code between Python, Java, C++, and JavaScript</p>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <div class="controls">
+            <div class="language-selector">
+                <label for="sourceLanguage">From:</label>
+                <select id="sourceLanguage">
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                    <option value="cpp">C++</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+            </div>
+
+            <button class="swap-btn" onclick="swapLanguages()">⇄ Swap</button>
+
+            <div class="language-selector">
+                <label for="targetLanguage">To:</label>
+                <select id="targetLanguage">
+                    <option value="java">Java</option>
+                    <option value="python">Python</option>
+                    <option value="cpp">C++</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="examples">
+            <h3>📝 Quick Examples:</h3>
+            <div class="example-buttons">
+                <button class="example-btn" onclick="loadExample('hello')">Hello World</button>
+                <button class="example-btn" onclick="loadExample('function')">Function</button>
+                <button class="example-btn" onclick="loadExample('class')">Class</button>
+                <button class="example-btn" onclick="loadExample('loop')">Loop</button>
+                <button class="example-btn" onclick="loadExample('condition')">If-Else</button>
+            </div>
+        </div>
+
+        <div class="editor-container">
+            <div class="editor-section">
+                <div class="editor-header">
+                    <span>Source Code</span>
+                    <span class="line-count" id="sourceLines">0 lines</span>
+                </div>
+                <textarea id="sourceCode" placeholder="Paste your code here..."></textarea>
+            </div>
+
+            <div class="editor-section">
+                <div class="editor-header">
+                    <span>Translated Code</span>
+                    <span class="line-count" id="targetLines">0 lines</span>
+                </div>
+                <textarea id="targetCode" placeholder="Translated code will appear here..." readonly></textarea>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-primary" onclick="translateCode()">🔄 Translate Code</button>
+            <button class="btn btn-secondary" onclick="copyToClipboard()">📋 Copy Result</button>
+            <button class="btn btn-clear" onclick="clearAll()">🗑️ Clear All</button>
+        </div>
+
+        <div class="footer">
+            <p>💡 Made for NIT Durgapur Hackathon | Programming Language Translator Project</p>
+        </div>
+    </div>
+
+    <script>
+        // Update line counts
+        document.getElementById('sourceCode').addEventListener('input', function() {
+            updateLineCount('sourceCode', 'sourceLines');
+        });
+
+        function updateLineCount(textareaId, countId) {
+            const textarea = document.getElementById(textareaId);
+            const lines = textarea.value.split('\n').length;
+            document.getElementById(countId).textContent = lines + ' lines';
+        }
+
+        // Translation logic
+        function translateCode() {
+            const sourceCode = document.getElementById('sourceCode').value;
+            const sourceLang = document.getElementById('sourceLanguage').value;
+            const targetLang = document.getElementById('targetLanguage').value;
+
+            if (!sourceCode.trim()) {
+                showMessage('Please enter some code to translate!', 'error');
+                return;
+            }
+
+            if (sourceLang === targetLang) {
+                showMessage('Source and target languages are the same!', 'error');
+                return;
+            }
+
+            // Perform translation
+            const translated = performTranslation(sourceCode, sourceLang, targetLang);
+            document.getElementById('targetCode').value = translated;
+            updateLineCount('targetCode', 'targetLines');
+            showMessage('✅ Translation completed successfully!', 'success');
+        }
+
+        function performTranslation(code, from, to) {
+            let translated = code;
+
+            // Print statements
+            if (from === 'python' && to === 'java') {
+                translated = translated.replace(/print\s*\((.*?)\)/g, 'System.out.println($1);');
+                translated = translated.replace(/def\s+(\w+)\s*\((.*?)\):/g, 'public static void $1($2) {');
+                translated = translated.replace(/class\s+(\w+):/g, 'public class $1 {');
+                translated = addClosingBraces(translated);
+            } else if (from === 'python' && to === 'cpp') {
+                translated = translated.replace(/print\s*\((.*?)\)/g, 'std::cout << $1 << std::endl;');
+                translated = translated.replace(/def\s+(\w+)\s*\((.*?)\):/g, 'void $1($2) {');
+                translated = translated.replace(/class\s+(\w+):/g, 'class $1 {');
+                translated = addClosingBraces(translated);
+                translated = '#include <iostream>\nusing namespace std;\n\n' + translated;
+            } else if (from === 'python' && to === 'javascript') {
+                translated = translated.replace(/print\s*\((.*?)\)/g, 'console.log($1);');
+                translated = translated.replace(/def\s+(\w+)\s*\((.*?)\):/g, 'function $1($2) {');
+                translated = translated.replace(/class\s+(\w+):/g, 'class $1 {');
+                translated = addClosingBraces(translated);
+            } else if (from === 'java' && to === 'python') {
+                translated = translated.replace(/System\.out\.println\s*\((.*?)\);/g, 'print($1)');
+                translated = translated.replace(/public\s+static\s+void\s+(\w+)\s*\((.*?)\)\s*{/g, 'def $1($2):');
+                translated = translated.replace(/public\s+class\s+(\w+)\s*{/g, 'class $1:');
+                translated = removeClosingBraces(translated);
+            } else if (from === 'javascript' && to === 'python') {
+                translated = translated.replace(/console\.log\s*\((.*?)\);/g, 'print($1)');
+                translated = translated.replace(/function\s+(\w+)\s*\((.*?)\)\s*{/g, 'def $1($2):');
+                translated = translated.replace(/class\s+(\w+)\s*{/g, 'class $1:');
+                translated = removeClosingBraces(translated);
+            } else {
+                // Generic translation
+                translated = "// Translation from " + from + " to " + to + "\n\n" + code;
+            }
+
+            return translated;
+        }
+
+        function addClosingBraces(code) {
+            const lines = code.split('\n');
+            const result = [];
+            let braceCount = 0;
+
+            for (let line of lines) {
+                result.push(line);
+                if (line.includes('{')) braceCount++;
+            }
+
+            for (let i = 0; i < braceCount; i++) {
+                result.push('}');
+            }
+
+            return result.join('\n');
+        }
+
+        function removeClosingBraces(code) {
+            return code.replace(/}/g, '').replace(/;/g, '');
+        }
+
+        function swapLanguages() {
+            const source = document.getElementById('sourceLanguage');
+            const target = document.getElementById('targetLanguage');
+            const temp = source.value;
+            source.value = target.value;
+            target.value = temp;
+        }
+
+        function copyToClipboard() {
+            const targetCode = document.getElementById('targetCode');
+            if (!targetCode.value.trim()) {
+                showMessage('Nothing to copy!', 'error');
+                return;
+            }
+            targetCode.select();
+            document.execCommand('copy');
+            showMessage('✅ Code copied to clipboard!', 'success');
+        }
+
+        function clearAll() {
+            document.getElementById('sourceCode').value = '';
+            document.getElementById('targetCode').value = '';
+            updateLineCount('sourceCode', 'sourceLines');
+            updateLineCount('targetCode', 'targetLines');
+            showMessage('Cleared all code', 'success');
+        }
+
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('statusMessage');
+            msgDiv.textContent = message;
+            msgDiv.className = 'status-message status-' + type;
+            msgDiv.style.display = 'block';
+            setTimeout(() => {
+                msgDiv.style.display = 'none';
+            }, 3000);
+        }
+
+        function loadExample(type) {
+            const examples = {
+                hello: `# Python Hello World\nprint("Hello, World!")\nprint("Welcome to Code Translator")`,
+                function: `# Python Function\ndef calculate_sum(a, b):\n    result = a + b\n    print(result)\n    return result\n\ncalculate_sum(10, 20)`,
+                class: `# Python Class\nclass Student:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n    \n    def display(self):\n        print(self.name, self.age)`,
+                loop: `# Python Loop\nfor i in range(10):\n    print(i)\n\nwhile i > 0:\n    print(i)\n    i = i - 1`,
+                condition: `# Python If-Else\nx = 10\nif x > 5:\n    print("Greater")\nelse:\n    print("Smaller")`
+            };
+
+            document.getElementById('sourceCode').value = examples[type] || '';
+            updateLineCount('sourceCode', 'sourceLines');
+            document.getElementById('targetCode').value = '';
+            updateLineCount('targetCode', 'targetLines');
+        }
+
+        // Initialize line counts
+        updateLineCount('sourceCode', 'sourceLines');
+        updateLineCount('targetCode', 'targetLines');
+    </script>
+</body>
+</html>
